@@ -1,0 +1,64 @@
+<!--Archivo de dashboard de proyectos (muestra los proyectos asociados al usuario). Extiende el html base.-->
+{% extends 'gestor/base.html' %}
+{% block content %}
+
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="mb-2">Proyectos de {{ user.username }}</h1>
+            <p class="text-muted mb-3">Gestiona tus proyectos y tareas</p>
+        </div>
+        <div class="col-auto">
+            <!-- link de creación de nuevo proyecto-->
+            <a href="{% url 'gestor:crear_proyecto' %}" class="btn btn-success btn-lg shadow-sm">
+                + Nuevo Proyecto
+            </a>
+        </div>
+    </div>
+
+    <!-- lista los proyectos asociados al usuario, cada item tiene links para editar, eliminar, ver tareas y crear nueva tarea (usando el id del proyecto)-->
+    <div class="row g-3">
+        {% for proyecto in proyectos %}
+            <div class="col-lg-6 col-xl-4">
+                <div class="card h-100 shadow-sm hover-card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="flex-grow-1">
+                                <h5 class="card-title mb-1">{{ proyecto.nombre }}</h5>
+                                <p class="card-text text-muted small mb-1">{{ proyecto.descripcion }}</p>
+                                <span class="badge bg-secondary">
+                                    {{ proyecto.cuenta_tareas }} tarea{{ proyecto.cuenta_tareas|pluralize }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="d-grid gap-1">
+                            <a href="/proyecto/{{ proyecto.pk }}/" class="btn btn-outline-dark btn-sm">
+                                Ver Tareas
+                            </a>
+                            <a href="{% url 'gestor:crear_tarea' proyecto.pk %}" class="btn btn-outline-success btn-sm">
+                                Nueva Tarea
+                            </a>
+                            <a href="{% url 'gestor:editar_proyecto' proyecto.pk %}" class="btn btn-outline-warning btn-sm">
+                                Editar
+                            </a>
+                            <a href="{% url 'gestor:borrar_proyecto' proyecto.pk %}" class="btn btn-outline-danger btn-sm">
+                                Eliminar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% empty %}
+            <div class="col-12">
+                <div class="card border-0 bg-light text-center py-5">
+                    <h5 class="text-muted mb-3">No hay proyectos</h5>
+                    <a href="{% url 'gestor:crear_proyecto' %}" class="btn btn-primary">
+                        Crear el primero
+                    </a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+
+{% endblock %}

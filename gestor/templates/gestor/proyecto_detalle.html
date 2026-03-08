@@ -1,0 +1,85 @@
+<!--Archivo de detalle de proyectos (muestra las tareas asociadas al proyecto). Extiende el html base.-->
+{% extends 'gestor/base.html' %}
+{% block title %}{{ proyecto.nombre }} - Gestor{% endblock %}
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col">
+            <div class="d-flex align-items-center mb-3">
+                <h2 class="mb-0 me-3">{{ proyecto.nombre }}</h2>
+                <span class="badge bg-primary fs-6">{{ tareas.count }} tarea{{ tareas.count|pluralize }}</span>
+            </div>
+            <p class="text-muted mb-2">{{ proyecto.descripcion }}</p>
+            <p class="text-muted small mb-0">
+                Creado: {{ proyecto.fecha_creacion }}
+            </p>
+        </div>
+        <div class="col-auto">
+            <!-- Link para crear nueva tarea-->
+            <a href="{% url 'gestor:crear_tarea' proyecto.pk %}" class="btn btn-success btn-lg shadow-sm">
+                + Nueva Tarea
+            </a>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col">
+            <h3 class="mb-3">Tareas</h3>
+        </div>
+    </div>
+
+    {% if tareas %}
+        <div class="row g-3">
+            {% for tarea in tareas %}
+                <div class="col-lg-6 col-xl-4">
+                    <!-- Se usa el condicional de Django por tarea.completada para cambiar los estilos y mostrar de distinta forma si la tarea está pendiente o no-->
+                    <div class="card h-100 task-card {% if tarea.completada %}border-start border-success border-4 bg-success-subtle{% else %}border-start border-warning border-4 bg-warning-subtle{% endif %} shadow-sm">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h5 class="card-title mb-0 flex-grow-1 {% if tarea.completada %}text-decoration-line-through text-success{% endif %}">
+                                    {{ tarea.nombre }}
+                                </h5>
+                                <span class="badge {% if tarea.completada %}bg-success{% else %}bg-warning{% endif %}">
+                                    {% if tarea.completada %}✓ Completada{% else %}⏳ Pendiente{% endif %}
+                                </span>
+                            </div>
+                            <p class="card-text mb-3">{{ tarea.descripcion|truncatewords:20 }}</p>
+                            <div class="d-flex justify-content-between align-items-end">
+                                <small class="text-muted">Creada: {{ tarea.fecha_creacion|date:"d/m/Y" }}</small>
+                                <div class="btn-group btn-group-sm" role="group">
+                                    <a href="{% url 'gestor:editar_tarea' tarea.pk %}" class="btn btn-outline-dark">Editar</a>
+                                    <a href="{% url 'gestor:estado_tarea' tarea.pk %}" 
+                                       class="btn {% if tarea.completada %}btn-outline-success{% else %}btn-outline-warning{% endif %}">
+                                        {% if tarea.completada %}Pendiente{% else %}Completar{% endif %}
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="row">
+            <div class="col-12">
+                <div class="card border-0 bg-light text-center py-5">
+                    
+                    <h4 class="text-muted mb-3">No hay tareas</h4>
+                    <p class="text-muted mb-4">Crea la primera tarea para este proyecto.</p>
+                    <a href="{% url 'gestor:crear_tarea' proyecto.pk %}" class="btn btn-primary btn-lg">
+                        + Crear Primera Tarea
+                    </a>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    
+    <div class="row mt-5">
+        <div class="col text-center">
+            <a href="{% url 'gestor:dashboard' %}" class="btn btn-outline-secondary btn-lg">
+                ← Volver al Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

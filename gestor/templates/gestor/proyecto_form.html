@@ -1,0 +1,47 @@
+<!-- Formulario para crear y editar proyectos. Hereda de base y usa csrf token para seguridad y el formulario de django (que trae todos los campos del proyecto)-->
+{% extends 'gestor/base.html' %}
+
+{% block title %}{% if is_delete %}Eliminar{% else %}{% if form.instance.pk %}Editar{% else %}Nuevo{% endif %} Proyecto{% endif %} - Gestor{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        {% if borrar %} <!-- Si el flag de borrar está presente, se carga la parte del html para confirmar la eliminación-->
+            <div class="alert alert-danger">
+                <h3>¿Eliminar "{{ proyecto.nombre }}"?</h3>
+                <p >Esta acción eliminará el proyecto y todas sus tareas permanentemente.</p>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                    <button type="submit" class="btn btn-danger me-md-2">Eliminar</button>
+                    <a href="{% url 'gestor:dashboard' %}" class="btn btn-secondary">Cancelar</a>
+                </div>
+            </form>
+        {% else %}
+            <!-- Condicional pone "Editar" o "Nuevo" segun es un nuevo o esta editando-->
+            <h2>{% if form.instance.pk %}Editar{% else %}Nuevo{% endif %} Proyecto</h2>
+            <form method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <!--Muestra los errores que levanta el form si es que hay errores en los campos-->
+                {% if form.errors %}
+                    <div class="alert alert-danger">
+                        {% for field in form %}
+                            {% for error in field.errors %}
+                                <p>{{ field.label }}: {{ error }}</p>
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                    <button type="submit" class="btn btn-primary me-md-2">
+                        {% if form.instance.pk %}Actualizar{% else %}Crear{% endif %}
+                    </button>
+                    <a href="{% url 'gestor:dashboard' %}" class="btn btn-secondary">Cancelar</a>
+                </div>
+            </form>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

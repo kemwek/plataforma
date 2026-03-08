@@ -1,0 +1,31 @@
+<!-- Formulario para crear una tarea dentro de un proyecto. Similar al de proyecto. Hereda de base y usa csrf token para seguridad y el formulario de django (que trae todos los campos de la tarea)-->
+
+{% extends 'gestor/base.html' %}
+{% block title %}{% if form.instance.pk %}Editar{% else %}Nueva{% endif %} Tarea - Gestor{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h2>{% if form.instance.pk %}Editar Tarea para {{ tarea.proyecto.nombre }}{% else %}Nueva Tarea para {{ proyecto.nombre }}{% endif %} </h2>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <!--Miestra errores en una lista-->
+            {% if form.errors %}
+                <div class="alert alert-danger">
+                    <strong>Errores en el formulario:</strong>
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <p>{{ field.label }}: {{ error }}</p>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+            
+            <div class="d-grid gap-2 d-md-flex justify-content-md-start">
+                <button type="submit" class="btn btn-primary me-md-2">{% if form.instance.pk %}Editar{% else %}Crear{% endif %} Tarea</button>
+                <a href="{% url 'gestor:dashboard' %}" class="btn btn-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
